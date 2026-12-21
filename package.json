@@ -1,0 +1,7 @@
+{
+  "name": "adify-media-website",
+  "private": true,
+  "type": "module",
+  "description": "Static site (python3 src/build.py -> dist/) + Vercel serverless API in /api",
+  "engines": { "node": ">=20" }
+}
