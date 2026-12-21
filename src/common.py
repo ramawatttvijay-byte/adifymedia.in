@@ -7,6 +7,7 @@ _LM=os.environ.get("ADIFY_LEADS") or ("api" if os.environ.get("VERCEL")=="1" els
 LEADS_ATTR=f' data-leads="{_LM}"' if _LM in ("wa","api") else ""
 def wa(text="Hi Adify Media, I want to grow my business. Can we talk?"): return f"https://wa.me/{PHONE_RAW}?text="+urllib.parse.quote(text)
 WA=wa()
+START='start.html'
 I={ # stroke icons (24 viewBox)
 'meta':'<path d="M3 11l18-7-7 18-2-8-9-3z"/>',
 'smm':'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5"/>',
@@ -50,7 +51,7 @@ def logo(): return '<a class="logo" href="index.html" aria-label="Adify Media ho
 def head(title,desc,active,minimal=False):
     mega=''.join(f'<a href="services.html#{s["id"]}"><span class="ico">{ic(s["ic"])}</span><span><b>{s["n"]}</b><span>{s["s"]}</span></span></a>' for s in SERVICES)
     nav=''.join((f'<div class="dd"><button aria-haspopup="true" class="{"on" if active=="services.html" else ""}">Services {ic("chev",16)}</button><div class="mega">{mega}<a class="all" href="services.html">See all services and how they work</a></div></div>' if h=="services.html" else f'<a href="{h}" class="{"on" if h==active else ""}">{t}</a>') for h,t in NAV)
-    mnav='<div class="ml">'+''.join(f'<a href="{h}" class="{"on" if h==active else ""}"><span>{t}</span>{ic("arrow",18)}</a>' for h,t in [('index.html','Home')]+NAV)+'</div>'+f'<div class="mcta"><a class="btn pri" href="book-call.html">Book strategy call · ₹49</a><a class="btn wa" href="{WA}">Chat on WhatsApp</a></div>'
+    mnav='<div class="ml">'+''.join(f'<a href="{h}" class="{"on" if h==active else ""}"><span>{t}</span>{ic("arrow",18)}</a>' for h,t in [('index.html','Home')]+NAV)+'</div>'+f'<div class="mcta"><a class="btn pri" href="book-call.html">Book strategy call · ₹49</a><a class="btn ghost" href="{START}">Share your requirement</a></div>'
     top=''
     hdr = f'''<header class="top"><div class="hbar">{logo()}<div class="hcta"><a class="btn pri sm" href="book-call.html">Book a call</a></div></div></header>''' if minimal else f'''<header class="top"><div class="hbar">{logo()}<nav class="main" aria-label="Main">{nav}</nav><div class="hcta"><a class="btn pri sm hb" href="book-call.html">Book a call</a><button class="burger" aria-label="Open menu" aria-expanded="false"><i></i><i></i></button></div></div><nav class="mnav" aria-label="Mobile">{mnav}</nav></header>'''
     return f'''<!DOCTYPE html>
@@ -68,17 +69,17 @@ def foot():
     sv=''.join(f'<a href="services.html#{s["id"]}">{s["n"]}</a>' for s in SERVICES)
     soc=''.join(f'<a href="#" aria-label="{n}">{ic(i,18)}</a>' for n,i in [('Instagram','smm'),('Facebook','meta'),('YouTube','video'),('LinkedIn','user')])
     return f'''</main><footer><div class="wrap"><div class="fcard">
-<div class="fhead">{logo()}<p>Performance marketing for Indian businesses. Ads, content, websites and WhatsApp follow-up, measured in leads and sales.</p><div class="row"><a class="btn pri sm" href="book-call.html">Book a call</a><a class="btn wa sm" href="{WA}">WhatsApp</a></div></div>
+<div class="fhead">{logo()}<p>Performance marketing for Indian businesses. Ads, content, websites and WhatsApp follow-up, measured in leads and sales.</p><div class="row"><a class="btn pri sm" href="book-call.html">Book a call</a><a class="btn ghost sm" href="{START}">Get started</a></div></div>
 <div class="fgrid">
 <div><h4>Services</h4>{sv}</div>
 <div><h4>Company</h4><a href="about.html">About us</a><a href="work.html">Our work</a><a href="pricing.html">Pricing</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a><a href="book-call.html">Book a call</a></div>
 <div><h4>Policies</h4><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of service</a><a href="refund.html">Refund and cancellation</a><a href="delivery.html">Service delivery</a></div>
-<div><h4>Contact</h4><a href="{WA}">WhatsApp: {PHONE}</a><a href="mailto:{EMAIL}">{EMAIL}</a><p>Mon to Sat, 10 AM to 7 PM</p><p>{CITY}</p></div>
+<div><h4>Contact</h4><a href="{START}">Share your requirement</a><a href="mailto:{EMAIL}">{EMAIL}</a><p>Mon to Sat, 10 AM to 7 PM</p><p>{CITY}</p></div>
 </div></div>
 <div class="fbig" aria-hidden="true">Adify<span>.</span>Media</div>
 <div class="fbot"><span>© 2026 Adify Media. All rights reserved.</span><div class="soc">{soc}</div></div>
 <p class="demo">Preview build: phone number, address, client names and all results on this site are demo content for review.</p></div></footer>
-<div class="mbar"><a href="{WA}" class="mw" aria-label="Chat on WhatsApp">{WAI}<span>WhatsApp</span></a><a href="book-call.html" class="mc"><span>Book a call</span><b>₹49</b></a></div>
+<div class="mbar"><a href="{START}" class="mw" aria-label="Share your requirement">{ic("chat",20)}<span>Get started</span></a><a href="book-call.html" class="mc"><span>Book a call</span><b>₹49</b></a></div>
 <script src="js/site.js"></script>
 </body></html>'''
 
@@ -86,6 +87,43 @@ def faq(items,k=None):
     return ''.join(f'<details class="q" data-k="{k or q.get("k","")}"><summary>{q["q"]}</summary><p>{q["a"]}</p></details>' for q in items)
 
 SERVICE_OPTS=''.join(f'<option>{s["n"]}</option>' for s in SERVICES)+'<option>Not sure yet</option>'
-CTA=f'''<section class="sec"><div class="wrap"><div class="cta rv-up"><div><span class="tag" style="color:#C9CCD8">Two ways to start</span><h2 style="margin-top:22px">Ready for more customers this month?</h2><p style="margin-top:22px;font-size:19px;max-width:520px">Ask anything on WhatsApp for free, or book a 20-minute strategy call with our team for ₹49, adjusted in your first invoice.</p>
-<div class="row" style="margin-top:32px"><a class="btn pri" href="book-call.html">Book strategy call · ₹49</a><a class="btn wa" href="{WA}">Chat on WhatsApp</a></div></div>
-<form class="qform" name="enquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field"><input type="hidden" name="form-name" value="enquiry"><p hidden><label>Leave empty<input name="bot-field"></label></p><b style="font:600 22px var(--fd);letter-spacing:-.02em">Send a quick enquiry</b><label class="f">Your name<input name="name" id="qN" required placeholder="Full name" autocomplete="name"></label><label class="f">WhatsApp number<input name="phone" id="qP" type="tel" inputmode="numeric" required placeholder="10-digit mobile" autocomplete="tel"></label><label class="f">I need help with<select name="service" id="qB">{SERVICE_OPTS}</select></label><button class="btn pri" type="submit">Send enquiry</button><p data-msg class="small" style="display:none;color:#178A47;font-weight:600"></p><p class="small mute">We reply on WhatsApp within 30 minutes, Mon to Sat.</p></form></div></div></section>'''
+CTA=f'''<section class="sec"><div class="wrap"><div class="cta rv-up"><div><span class="tag" style="color:#C9CCD8">Two ways to start</span><h2 style="margin-top:22px">Ready for more customers this month?</h2><p style="margin-top:22px;font-size:19px;max-width:520px">Share your business details in 2 minutes and a strategist replies on WhatsApp, or book a 20-minute strategy call for ₹49, adjusted in your first invoice.</p>
+<div class="row" style="margin-top:32px"><a class="btn pri" href="book-call.html">Book strategy call · ₹49</a><a class="btn ghost" href="{START}">Share your requirement</a></div></div>
+<div class="qform startc"><b style="font:600 22px var(--fd);letter-spacing:-.02em">Start with your business details</b><p class="small mute">We work with a few brands at a time, so we ask a few questions first. It takes 2 minutes.</p><ul class="chk small"><li>About you and your business</li><li>Turnover and marketing budget</li><li>Your biggest problem and goal</li></ul><a class="btn pri" href="{START}">Fill the 2-minute form</a><p class="small mute">A strategist replies on WhatsApp within 30 minutes, Mon to Sat.</p></div></div></div></section>'''
+
+# ---- Qualified-lead form: every enquiry fills this before WhatsApp opens ----
+def _radios(name,vals,req=True):
+    return '<div class="opts">'+''.join(f'<label><input type="radio" name="{name}" value="{v}" {"required" if (req and j==0) else ""}>{v}</label>' for j,v in enumerate(vals))+'</div>'
+def bizform(name='qualify',title='Tell us about your business',submit='Submit my details'):
+    inds=['Real estate','Clinic / healthcare','Coaching / education','Retail shop','Online store / D2C','Restaurant / cafe','Gym / fitness','Salon / beauty','Manufacturing / B2B','Services / consulting','Other']
+    sv=''.join(f'<label><input type="checkbox" name="services" value="{s["n"]}" {"required" if k==0 else ""}>{s["n"]}</label>' for k,s in enumerate(SERVICES))
+    return f'''<form class="fcard bizf" id="msForm" name="{name}" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate><input type="hidden" name="form-name" value="{name}"><p hidden><label>Leave empty<input name="bot-field"></label></p>
+<div id="msWrap" style="display:grid;gap:20px"><div class="row" style="justify-content:space-between"><b style="font:600 22px var(--fd);letter-spacing:-.02em">{title}</b><span class="small mute" id="msCount">Step 1 of 4</span></div><div class="prog"><i></i></div>
+<div class="fstep"><p class="stl">1 · About you</p>
+<label class="f">Your full name<input name="name" required placeholder="e.g. Rahul Sharma" autocomplete="name"></label>
+<label class="f">WhatsApp number<input name="phone" type="tel" inputmode="numeric" required placeholder="10-digit mobile number" autocomplete="tel"></label>
+<label class="f">Email<input name="email" type="email" placeholder="you@business.com (optional)" autocomplete="email"></label>
+<label class="f">City<input name="city" required placeholder="e.g. Jaipur" autocomplete="address-level2"></label>
+<label class="f">Business address<textarea name="address" rows="2" required placeholder="Shop / office address with area"></textarea></label>
+<p class="err">Please fill your name, a valid 10-digit WhatsApp number, city and address.</p><button type="button" class="btn pri" data-next>Continue</button></div>
+<div class="fstep"><p class="stl">2 · Your business</p>
+<label class="f">Business name<input name="business" required placeholder="e.g. Glow Skin Clinic"></label>
+<label class="f">Industry<select name="industry" required><option value="">Choose your industry</option>{"".join(f"<option>{i}</option>" for i in inds)}</select></label>
+<label class="f">What do you sell or do?<input name="sells" required placeholder="e.g. Skin and hair treatments for women"></label>
+<span class="f">How old is the business?</span>{_radios("years",["Under 1 year","1 to 3 years","3 to 10 years","10+ years"])}
+<label class="f">Website or Instagram link<input name="link" placeholder="instagram.com/yourbusiness (optional)"></label>
+<p class="err">Please fill business name, industry, what you do and business age.</p><div class="row"><button type="button" class="btn ghost" data-back>Back</button><button type="button" class="btn pri" data-next style="flex:1">Continue</button></div></div>
+<div class="fstep"><p class="stl">3 · Numbers</p>
+<span class="f">Monthly turnover</span>{_radios("turnover",["Under ₹2 lakh","₹2 to 10 lakh","₹10 to 50 lakh","₹50 lakh to 1 crore","Above ₹1 crore"])}
+<span class="f">Monthly marketing budget you can invest</span>{_radios("budget",["Under ₹15,000","₹15,000 to ₹50,000","₹50,000 to ₹1 lakh","Above ₹1 lakh"])}
+<span class="f">Are you running ads right now?</span>{_radios("running_ads",["Yes, running now","Tried before, stopped","Never tried"])}
+<p class="err">Please choose turnover, budget and ads status.</p><div class="row"><button type="button" class="btn ghost" data-back>Back</button><button type="button" class="btn pri" data-next style="flex:1">Continue</button></div></div>
+<div class="fstep"><p class="stl">4 · Your problem and goal</p>
+<span class="f">What do you need help with? (choose all that apply)</span><div class="opts chk2">{sv}</div>
+<label class="f">Your biggest problem right now<textarea name="problem" rows="3" required minlength="20" placeholder="e.g. We get calls from ads but people don't convert, cost per lead is ₹400"></textarea></label>
+<label class="f">What result do you want in the next 3 months?<input name="goal" required placeholder="e.g. 150 qualified leads a month"></label>
+<span class="f">When do you want to start?</span>{_radios("start",["This week","This month","In 1 to 3 months","Just exploring"])}
+<label class="cons"><input type="checkbox" name="consent" required><span>I agree to be contacted on WhatsApp and phone. My details stay private.</span></label>
+<p class="err">Please choose a service, describe your problem (at least 20 letters), your goal, start time and tick consent.</p><div class="row"><button type="button" class="btn ghost" data-back>Back</button><button type="submit" class="btn pri" style="flex:1">{submit}</button></div></div>
+<p class="small mute center">{ic("lock",14)} Takes 2 minutes. Your details are never shared.</p></div>
+<div class="done" id="msDone"><span class="ico" style="width:64px;height:64px;border-radius:50%;background:#DCFCE7;color:var(--green)">{ic("shield",30)}</span><h3>Thank you. We have your details.</h3><p class="mute">A strategist reviews your business and replies on WhatsApp within 30 minutes (Mon to Sat, 10 AM to 7 PM). Tap below to open the chat with your details ready.</p><a class="btn wa" id="msWa" href="#">Continue on WhatsApp</a><a class="btn ghost" href="book-call.html">Or book a ₹49 strategy call</a></div></form>'''

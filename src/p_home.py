@@ -70,7 +70,7 @@ def page():
 <h1 class="gt rv-split">Turn your ad spend into more {ul("sales.")}</h1>
 <p class="hstat rv-up"><span><b data-to="120" data-suf="+">120+</b> brands grown</span><i>|</i><span><b data-to="2.4" data-dec="1" data-pre="₹" data-suf=" Cr">₹2.4 Cr</b> ad spend</span><i>|</i><span><b data-to="4.1" data-dec="1" data-suf="×">4.1×</b> avg. ROAS</span></p>
 <p class="lead rv-up">More <span class="rot" data-words="leads|bookings|admissions|orders|site visits">leads</span> for your business from Meta Ads, Google Ads, content and WhatsApp follow-up, run as one system and reported to the rupee every week.</p>
-<div class="row hbtn rv-up"><a class="btn pri" href="book-call.html">Book strategy call · ₹49</a><a class="btn wa" href="{WA}">Chat on WhatsApp</a></div>
+<div class="row hbtn rv-up"><a class="btn pri" href="book-call.html">Book strategy call · ₹49</a><a class="btn ghost" href="{START}">Share your requirement</a></div>
 <p class="small mute rv-up">₹49 is adjusted in your first invoice. Full refund if we can't take your call.</p>
 <div class="plats rv-up"><p>We plan and run campaigns on</p><div>{plat}</div></div>
 <div class="sticker s1" aria-hidden="true"><b>+142</b><span>leads this week</span></div><div class="sticker s2" aria-hidden="true"><b>₹58</b><span>cost per lead</span></div><div class="sticker s3" aria-hidden="true"><span class="dot"></span><span>New lead on WhatsApp</span></div>
@@ -84,7 +84,7 @@ def page():
 
 <section class="sec" id="process" data-dot="Process"><div class="wrap"><div class="head center">{lab("ONBOARDING")}<h2 class="gt rv-split">How it starts</h2><p class="lead">From first call to first lead in 7 days.</p></div>{proc_block()}</div></section>
 
-<section class="sec" id="why" data-dot="Why us"><div class="wrap"><div class="head center">{lab("DIFFERENT")}<h2 class="gt rv-split">What makes us different?</h2><p class="lead">Adify Media vs. the usual agency</p></div>{cmp_block()}<p class="ask rv-up">Still have a question? <a href="{WA}">Chat with us on WhatsApp</a></p></div></section>
+<section class="sec" id="why" data-dot="Why us"><div class="wrap"><div class="head center">{lab("DIFFERENT")}<h2 class="gt rv-split">What makes us different?</h2><p class="lead">Adify Media vs. the usual agency</p></div>{cmp_block()}<p class="ask rv-up">Still have a question? <a href="{START}">Share your requirement</a></p></div></section>
 
 <section class="sec" id="reviews" data-dot="Reviews"><div class="wrap"><div class="head center">{lab("REVIEWS")}<h2 class="gt rv-split">Hear from them</h2><p class="lead"><span class="stars">★★★★★</span> 4.9 from 120+ Google reviews</p></div>
 <div class="tmarq"><div class="tt">{tcards()}{tcards()}</div></div>

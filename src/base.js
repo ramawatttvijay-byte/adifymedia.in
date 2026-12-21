@@ -49,15 +49,18 @@ fs.addEventListener('input',apply);$$('[data-fc]').forEach(b=>b.addEventListener
 // multi-step form
 const ms=$('#msForm');
 if(ms){const st=$$('.fstep',ms);let i=0;const show=n=>{i=n;st.forEach((s,k)=>s.classList.toggle('on',k===i));$('.prog i',ms).style.width=((i+1)/st.length*100)+'%';$('#msCount').textContent=`Step ${i+1} of ${st.length}`};
-const ok=()=>{const s=st[i],e=$('.err',s);let good=$$('[required]',s).every(f=>f.type==='radio'?$$(`[name="${f.name}"]`,s).some(r=>r.checked):f.type==='checkbox'?f.checked:f.value.trim()!=='');const ph=$('input[type=tel]',s);if(good&&ph)good=/^[6-9]\d{9}$/.test(ph.value.replace(/\D/g,'').slice(-10));e.classList.toggle('on',!good);return good};
+const ok=()=>{const s=st[i],e=$('.err',s);let good=$$('[required]',s).every(f=>(f.type==='radio'||f.type==='checkbox')?$$(`[name="${f.name}"]`,s).some(r=>r.checked):f.value.trim().length>=Math.max(1,f.minLength||0));const ph=$('input[type=tel]',s);if(good&&ph)good=/^[6-9]\d{9}$/.test(ph.value.replace(/\D/g,'').slice(-10));e.classList.toggle('on',!good);return good};
 $$('[data-next]',ms).forEach(b=>b.addEventListener('click',()=>{if(ok())show(i+1)}));$$('[data-back]',ms).forEach(b=>b.addEventListener('click',()=>show(i-1)));
-ms.addEventListener('submit',e=>{e.preventDefault();if(!ok())return;send(ms);$('#msWrap').style.display='none';$('#msDone').classList.add('on');ms.reset()});show(0)}
+ms.addEventListener('submit',e=>{e.preventDefault();if(!ok())return;const d=formObj(ms),L={name:'Name',business:'Business',industry:'Industry',sells:'We do',city:'City',address:'Address',years:'Business age',link:'Link',turnover:'Monthly turnover',budget:'Marketing budget',running_ads:'Ads now',services:'Need help with',problem:'Biggest problem',goal:'3-month goal',start:'Start'};
+const t=['Hi Adify Media, I filled the business form on your website.'];for(const k in L)if(d[k])t.push(L[k]+': '+d[k]);const w=$('#msWa');if(w)w.href='https://wa.me/'+document.documentElement.dataset.wa+'?text='+encodeURIComponent(t.join('\n'));
+send(ms);$('#msWrap').style.display='none';$('#msDone').classList.add('on');ms.scrollIntoView({behavior:'smooth',block:'center'});ms.reset()});show(0)}
 
+const formObj=f=>{const o={};for(const [k,v] of new FormData(f)){if(v==='')continue;o[k]=o[k]?o[k]+', '+v:v}return o};
 // lead sending: data-leads="api" -> /api/lead (Supabase), "wa" -> WhatsApp prefill, none -> Netlify forms
 (()=>{try{const q=new URLSearchParams(location.search),k=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','gclid'];if(k.some(x=>q.get(x))){const o={};k.forEach(x=>{if(q.get(x))o[x]=q.get(x)});sessionStorage.setItem('adify_utm',JSON.stringify(o))}if(sessionStorage.getItem('adify_ref')===null)sessionStorage.setItem('adify_ref',document.referrer||'')}catch(e){}})();
 const waGo=(fd)=>{const H=document.documentElement,skip=['form-name','bot-field','consent'];const t=['Hi Adify Media, I filled the form on your website.'];for(const [k,v] of fd){if(!skip.includes(k)&&v)t.push(k.charAt(0).toUpperCase()+k.slice(1)+': '+v)}location.href='https://wa.me/'+H.dataset.wa+'?text='+encodeURIComponent(t.join('\n'))};
 const send=f=>{const H=document.documentElement,fd=[...new FormData(f)],mode=H.dataset.leads;
-if(mode==='api'){const d=Object.fromEntries(fd);let u={};try{u=JSON.parse(sessionStorage.getItem('adify_utm')||'{}')}catch(e){}Object.assign(d,u,{form:f.getAttribute('name')||'enquiry',page:location.pathname,referrer:sessionStorage.getItem('adify_ref')||''});
+if(mode==='api'){const d=formObj(f);let u={};try{u=JSON.parse(sessionStorage.getItem('adify_utm')||'{}')}catch(e){}Object.assign(d,u,{form:f.getAttribute('name')||'enquiry',page:location.pathname,referrer:sessionStorage.getItem('adify_ref')||''});
 return fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(r=>r.json()).then(r=>{if(!r.ok)throw r;return r}).catch(()=>{if(f.id!=='bookForm')waGo(fd);return null})}
 if(mode==='wa'){if(f.id!=='bookForm')waGo(fd);return Promise.resolve(null)}
 return fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(fd).toString()}).then(()=>null).catch(()=>null)};
@@ -67,12 +70,12 @@ $$('.qform').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const
 const bk=$('#bookForm');
 if(bk){bk.addEventListener('submit',e=>{e.preventDefault();const er=$('.err',bk);const ok=$$('[required]',bk).every(x=>x.type==='checkbox'?x.checked:x.type==='radio'?$$(`[name="${x.name}"]`,bk).some(r=>r.checked):x.value.trim()!=='')&&phoneOk($('[name=phone]',bk).value);er.classList.toggle('on',!ok);if(!ok)return;
 const d=Object.fromEntries(new FormData(bk));const bkSave=send(bk);const pay=bk.dataset.pay;const msg=`Hi Adify Media, I just booked a strategy call.%0AName: ${encodeURIComponent(d.name)}%0ABusiness: ${encodeURIComponent(d.business)}%0AService: ${encodeURIComponent(d.service)}%0APreferred: ${encodeURIComponent(d.day+' '+d.slot)}`;
-$('#bkWrap').style.display='none';$('#bkDone').classList.add('on');$('#bkWa').href=`https://wa.me/${bk.dataset.wa}?text=${msg}`;if(pay){$('#bkPay').href=pay;$('#bkPay').style.display='';}
+$('#bkWrap').style.display='none';$('#bkDone').classList.add('on');$('#bkWa').href=`https://wa.me/${bk.dataset.wa}?text=${msg}`;bk.scrollIntoView({behavior:'smooth',block:'center'});if(pay){$('#bkPay').href=pay;$('#bkPay').style.display='';}
 bkSave.then(r=>{if(r&&r.booking_id)rzp(r.booking_id,d)})})}
 // Razorpay checkout for the paid call (only when the API has keys; otherwise the PAY49 link / WhatsApp stays)
 function rzp(booking,d){fetch('/api/pay/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({booking_id:booking,name:d.name,phone:d.phone})}).then(r=>r.json()).then(o=>{if(!o.ok)return;const b=$('#bkPay');b.style.display='';b.removeAttribute('href');b.setAttribute('role','button');b.style.cursor='pointer';
 const open=()=>{const go=()=>new window.Razorpay({key:o.key_id,amount:o.amount,currency:o.currency,order_id:o.order_id,name:'Adify Media',description:'Growth strategy call',prefill:o.prefill,theme:{color:'#3A63F3'},
-handler:p=>fetch('/api/pay/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)}).then(r=>r.json()).then(v=>{const box=$('#bkDone');if(v.ok){$('h3',box).textContent='Payment received. Your call is booked!';$('p.mute',box).textContent="We'll WhatsApp you the meeting link and confirm your slot shortly.";b.style.display='none';$('#bkWa').textContent='Message us on WhatsApp'}})}).open();
+handler:p=>fetch('/api/pay/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)}).then(r=>r.json()).then(v=>{const box=$('#bkDone');if(v.ok){$('h3',box).textContent='Payment received. Your call is booked!';$('p.mute',box).textContent="We'll WhatsApp you the meeting link and confirm your slot shortly.";b.style.display='none';$('#bkWa').style.display='';const n=$('#bkNote');if(n)n.style.display='none'}})}).open();
 if(window.Razorpay)return go();const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=go;document.head.appendChild(s)};
 b.onclick=e=>{e.preventDefault();open()};open()}).catch(()=>{})}
 

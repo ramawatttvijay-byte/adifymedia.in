@@ -7,7 +7,7 @@ const FIELDS = ['name','phone','email','business','city','service','budget','mes
 export async function POST(request) {
   const b = await readBody(request);
   if (b['bot-field']) return json({ ok: true }); // honeypot: pretend success for bots
-  for (const [a, k] of [['biz','business'],['bud','budget']]) if (b[a] && !b[k]) { b[k] = b[a]; delete b[a]; }
+  for (const [a, k] of [['biz','business'],['bud','budget'],['services','service']]) if (b[a] && !b[k]) { b[k] = b[a]; delete b[a]; }
   const p = {};
   for (const k of FIELDS) if (b[k] !== undefined && b[k] !== '') p[k] = String(b[k]).slice(0, 2000);
   if (!p.form && b['form-name']) p.form = String(b['form-name']).slice(0, 60);

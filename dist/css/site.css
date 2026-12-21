@@ -857,3 +857,35 @@ input,select,textarea{border-radius:14px!important}
 .phero input[type=search]{width:100%}
 @media(max-width:720px){.phero .btn{white-space:normal;text-align:left;line-height:1.3;width:100%;justify-content:space-between}}
 .onbook .mbar .mc{display:none}
+
+/* ---- v6: audit fixes + qualified-lead form ---- */
+h1{letter-spacing:-.032em}
+@media(max-width:560px){.hero2 h1{letter-spacing:-.035em}}
+.citem{opacity:.32}
+/* laptop: floating bar sits in the corner, never over content */
+@media(min-width:900px){.mbar{left:auto;right:24px;bottom:24px;transform:translateY(160%)}.mbar.show{transform:none}.mbar a{height:46px;font-size:14px}}
+/* phones: centred, full-width hero buttons */
+@media(max-width:560px){.hbtn .btn,.cta .row .btn{width:100%;justify-content:center}.hbtn .btn.pri{justify-content:space-between}}
+.mbar a.mw{background:var(--blue)}
+.mbar .mw svg{width:20px;height:20px}
+/* business form */
+.bizf .stl{font:600 13px var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.bizf .fstep{gap:14px}
+.bizf span.f{font-weight:600;font-size:15px;display:block;margin-top:4px}
+.bizf textarea{resize:vertical;min-height:64px}
+.bizf select{width:100%}
+.bizf .opts label{min-height:48px;padding:11px 14px;font-size:14.5px}
+.bizf .chk2 label:has(input:checked){background:var(--blue);border-color:var(--blue)}
+.bizf .done .btn{justify-self:center}
+.startc{display:grid;gap:14px;align-content:start}
+.startc .chk{margin:0}
+@media(max-width:560px){.bizf .opts{grid-template-columns:1fr}}
+.slots label{position:relative}.slots input{left:0;top:0;width:1px;height:1px}
+form.fcard{grid-template-columns:minmax(0,1fr);gap:20px;background:#fff;padding:clamp(24px,3vw,40px)}form.fcard>div{min-width:0}
+@media(max-width:920px){.bk>form{order:-1}}
+table.cmp{display:table;max-width:none;margin:0;gap:0;grid-template-columns:none}
+.hero.dark{padding-top:clamp(120px,12vw,150px)}
+.hero.dark b{color:var(--ink)!important}
+.hero.dark .tag{color:var(--ink);opacity:.8}
+.hero.dark .ico{color:#fff}
+.scroll{width:100%}
