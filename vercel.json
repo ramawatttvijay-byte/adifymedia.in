@@ -67,5 +67,8 @@
       "source": "/admin",
       "destination": "/admin.html"
     }
+  ],
+  "regions": [
+    "bom1"
   ]
 }
