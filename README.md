@@ -2,6 +2,8 @@
 
 Static multi-page website for **Adify Media** (adifymedia.in), a performance marketing agency.
 
+Live: https://adify-media.vercel.app · Vercel project: `adify-media`
+
 ## Route map: code → GitHub → Vercel → live
 
 ```
