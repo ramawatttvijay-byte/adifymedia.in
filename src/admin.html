@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leads · Adify Media</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0E1330">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0E1330;--mute:#646B85;--line:#E4E7F2;--bg:#F3F5FD;--blue:#3A63F3;--coral:#FF6A3D;--ok:#178A47;--warn:#B7791F}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}a{color:var(--blue)}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:12px 20px}
+.top b{font-size:16px}.top .sp{flex:1}.mute{color:var(--mute)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}.btn:disabled{opacity:.5}
+.wrap{max-width:1200px;margin:0 auto;padding:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.login{max-width:380px;margin:10vh auto;display:grid;gap:12px}
+.login h1{margin:0 0 4px;font-size:22px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+.msg{font-size:13px;min-height:18px}.msg.err{color:#D8431B}.msg.ok{color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.stat i{font-style:normal;font-size:12px;color:var(--mute)}.stat b{display:block;font-size:24px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.bar input{flex:1;min-width:200px}.bar select{width:auto}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--mute);font-weight:600;background:#FAFBFF}
+tr.row{cursor:pointer}tr.row:hover td{background:#F8F9FF}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;background:#EEF1FE;color:var(--blue);white-space:nowrap}
+.s-new{background:#FFF0EA;color:#C2410C}.s-contacted{background:#EEF1FE;color:var(--blue)}.s-call_booked{background:#F3EEFF;color:#6D28D9}.s-proposal{background:#FFF7E6;color:var(--warn)}.s-won{background:#E8F6EE;color:var(--ok)}.s-lost{background:#F1F2F5;color:var(--mute)}
+.paid{background:#E8F6EE;color:var(--ok)}.unpaid{background:#FFF7E6;color:var(--warn)}
+.acts a{margin-right:10px;font-weight:600;text-decoration:none}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(480px,100%);background:#fff;border-left:1px solid var(--line);box-shadow:-20px 0 60px rgba(14,19,48,.12);transform:translateX(100%);transition:transform .25s;z-index:9;overflow:auto;padding:20px}
+.drawer.on{transform:none}.drawer h2{margin:0 0 4px}.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 10px;margin:14px 0}.kv i{font-style:normal;color:var(--mute)}
+.ev{border-left:2px solid var(--line);padding:0 0 10px 12px;margin-left:4px;font-size:13px}
+.hide{display:none!important}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.hm{display:none}th,td{padding:9px 8px}}
+</style></head><body>
+<div id="login" class="login card hide">
+  <h1>Adify Media · Leads</h1><p class="mute" style="margin:0">Team login. Only approved team emails can see leads.</p>
+  <input id="em" type="email" placeholder="Email" autocomplete="username">
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+  <button class="btn pri" id="bIn">Log in</button>
+  <button class="btn" id="bUp">First time? Create account</button>
+  <div class="msg" id="lMsg"></div>
+</div>
+<div id="claim" class="login card hide">
+  <h1>Almost there</h1><p class="mute" style="margin:0">Your login works, but this email is not on the team list yet. Owner setup: enter the one-time owner code. Team members: ask the owner to add you.</p>
+  <input id="code" placeholder="One-time owner code"><button class="btn pri" id="bClaim">Make me the owner</button>
+  <button class="btn" data-out>Log out</button><div class="msg" id="cMsg"></div>
+</div>
+<div id="app" class="hide">
+  <div class="top"><b>Adify Media</b><span class="mute">Leads</span><span class="sp"></span><span class="mute hm" id="who"></span><button class="btn" id="bCsv">Export CSV</button><button class="btn" data-out>Log out</button></div>
+  <div class="wrap">
+    <div class="stats" id="stats"></div>
+    <div class="bar"><input id="q" placeholder="Search name, phone, business, service"><select id="fStage"><option value="">All stages</option></select><select id="fForm"><option value="">All forms</option></select><button class="btn" id="bRe">Refresh</button></div>
+    <table><thead><tr><th>Lead</th><th class="hm">Service / budget</th><th>Stage</th><th class="hm">Source</th><th>When</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="mute" id="foot" style="font-size:12px"></p>
+  </div>
+</div>
+<div class="drawer" id="dr"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB=supabase.createClient('https://eiroyndegjppxjcfgdeu.supabase.co','sb_publishable_qhJHCv1NkipkNFn097qadw_GhCTkfXA');
+const STAGES=['new','contacted','call_booked','proposal','won','lost'],LBL={new:'New',contacted:'Contacted',call_booked:'Call booked',proposal:'Proposal',won:'Won',lost:'Lost'};
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show=id=>['login','claim','app'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));
+const ago=t=>{const s=(Date.now()-new Date(t))/1e3;return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
+let LEADS=[],ME=null;
+STAGES.forEach(s=>$('#fStage').insertAdjacentHTML('beforeend',`<option value="${s}">${LBL[s]}</option>`));
+const msg=(el,t,ok)=>{el.textContent=t;el.className='msg '+(ok?'ok':'err')};
+$('#bIn').onclick=async()=>{const {error}=await SB.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)msg($('#lMsg'),error.message==='Email not confirmed'?'Please open the confirmation email first, then log in.':error.message);else boot()};
+$('#bUp').onclick=async()=>{const email=$('#em').value.trim(),password=$('#pw').value;if(password.length<8)return msg($('#lMsg'),'Use a password of at least 8 characters.');const {data,error}=await SB.auth.signUp({email,password});if(error)return msg($('#lMsg'),error.message);if(data.session)boot();else msg($('#lMsg'),'Account created. Open the confirmation email we sent, then come back and log in.',1)};
+document.querySelectorAll('[data-out]').forEach(b=>b.onclick=async()=>{await SB.auth.signOut();show('login')});
+$('#bClaim').onclick=async()=>{const {error}=await SB.rpc('claim_owner',{p_code:$('#code').value});if(error)msg($('#cMsg'),error.message==='bad_code'?'That code is not right (or it was already used).':error.message);else boot()};
+async function boot(){const {data:{session}}=await SB.auth.getSession();if(!session)return show('login');
+  ME=session.user.email;const {data:team}=await SB.from('team_members').select('email,role').eq('email',ME.toLowerCase());
+  if(!team||!team.length)return show('claim');$('#who').textContent=ME+' · '+team[0].role;show('app');load()}
+async function load(){$('#foot').textContent='Loading…';
+  const {data,error}=await SB.from('leads').select('*,bookings(id,status,preferred_day,preferred_time),payments(status,amount_paise,paid_at)').order('created_at',{ascending:false}).limit(1000);
+  if(error){$('#foot').textContent=error.message;return}LEADS=data;
+  const forms=[...new Set(data.map(l=>l.form))];$('#fForm').innerHTML='<option value="">All forms</option>'+forms.map(f=>`<option>${esc(f)}</option>`).join('');render()}
+const paidOf=l=>(l.payments||[]).some(p=>p.status==='paid');
+function render(){const q=$('#q').value.toLowerCase(),st=$('#fStage').value,fm=$('#fForm').value;
+  const list=LEADS.filter(l=>(!st||l.stage===st)&&(!fm||l.form===fm)&&(!q||[l.name,l.phone,l.business,l.service,l.city,l.email].join(' ').toLowerCase().includes(q)));
+  const today=new Date().toDateString(),c=k=>LEADS.filter(k).length;
+  $('#stats').innerHTML=[['Today',c(l=>new Date(l.created_at).toDateString()===today)],['New (to call)',c(l=>l.stage==='new')],['Calls booked',c(l=>(l.bookings||[]).length)],['₹49 paid',c(paidOf)],['Won',c(l=>l.stage==='won')]].map(([a,b])=>`<div class="stat"><i>${a}</i><b>${b}</b></div>`).join('');
+  $('#rows').innerHTML=list.map(l=>{const bk=(l.bookings||[])[0],pay=bk?`<br><span class="pill ${paidOf(l)?'paid':'unpaid'}">${paidOf(l)?'₹49 paid':'Payment pending'}</span>`:'';
+    return `<tr class="row" data-id="${l.id}"><td><b>${esc(l.name)}</b><br><span class="mute">+${esc(l.phone)}</span>${l.business?`<br><span class="mute">${esc(l.business)}</span>`:''}</td>
+    <td class="hm">${esc(l.service||'-')}<br><span class="mute">${esc(l.budget||'')}</span></td>
+    <td><select data-stage="${l.id}" onclick="event.stopPropagation()">${STAGES.map(s=>`<option value="${s}" ${s===l.stage?'selected':''}>${LBL[s]}</option>`).join('')}</select>${pay}</td>
+    <td class="hm">${esc(l.form)}<br><span class="mute">${esc(l.utm_source||l.page||'')}</span></td><td>${ago(l.created_at)}${l.next_follow_up?`<br><span class="pill">Follow up ${new Date(l.next_follow_up).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</span>`:''}</td>
+    <td class="acts" onclick="event.stopPropagation()"><a href="https://wa.me/${l.phone}?text=${encodeURIComponent('Hi '+l.name.split(' ')[0]+', this is Adify Media. Thanks for reaching out!')}" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+${l.phone}">Call</a></td></tr>`}).join('')||'<tr><td colspan="6" class="mute">No leads yet.</td></tr>';
+  $('#foot').textContent=`${list.length} of ${LEADS.length} leads`;
+  document.querySelectorAll('[data-stage]').forEach(s=>s.onchange=()=>setStage(s.dataset.stage,s.value));
+  document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>open(r.dataset.id))}
+async function setStage(id,stage){const l=LEADS.find(x=>x.id===id),from=l.stage;const {error}=await SB.from('leads').update({stage}).eq('id',id);if(error)return alertBox(error.message);l.stage=stage;
+  await SB.from('lead_events').insert({lead_id:id,type:'stage_changed',payload:{from,to:stage,by:ME}});render()}
+function alertBox(t){$('#foot').textContent=t}
+async function open(id){const l=LEADS.find(x=>x.id===id),bk=(l.bookings||[])[0];const {data:ev}=await SB.from('lead_events').select('type,payload,created_at').eq('lead_id',id).order('created_at',{ascending:false}).limit(50);
+  const row=(k,v)=>v?`<i>${k}</i><span>${esc(v)}</span>`:'';
+  $('#dr').innerHTML=`<button class="btn" id="dx" style="float:right">Close</button><h2>${esc(l.name)}</h2><span class="pill s-${l.stage}">${LBL[l.stage]}</span>
+  <div class="kv">${row('Phone','+'+l.phone)}${row('Email',l.email)}${row('Business',l.business)}${row('City',l.city)}${row('Service',l.service)}${row('Budget',l.budget)}${row('Message',l.message)}${row('Form',l.form)}${row('Page',l.page)}${row('Source',[l.utm_source,l.utm_medium,l.utm_campaign].filter(Boolean).join(' / '))}${row('Ad click',l.fbclid?'Meta':l.gclid?'Google':'')}${row('Referrer',l.referrer)}${bk?row('Call',`${bk.preferred_day||''} ${bk.preferred_time||''} · ${bk.status.replace('_',' ')}`):''}${row('Created',new Date(l.created_at).toLocaleString('en-IN'))}${row('Consent',l.consent?'Yes':'No')}</div>
+  <p class="acts"><a href="https://wa.me/${l.phone}" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+${l.phone}">Call</a></p>
+  <label class="mute">Next follow-up</label><input type="date" id="dFu" value="${l.next_follow_up?l.next_follow_up.slice(0,10):''}">
+  <label class="mute" style="display:block;margin-top:10px">Notes</label><textarea id="dNo" rows="4">${esc(l.notes||'')}</textarea>
+  <p><button class="btn pri" id="dSave">Save</button> <span class="msg" id="dMsg"></span></p>
+  <h3 style="margin-top:22px">Timeline</h3>${(ev||[]).map(e=>`<div class="ev"><b>${esc(e.type.replace(/_/g,' '))}</b> <span class="mute">${ago(e.created_at)}</span>${e.payload&&e.payload.to?`<br><span class="mute">${esc(e.payload.from)} → ${esc(e.payload.to)}</span>`:''}</div>`).join('')}`;
+  $('#dr').classList.add('on');$('#dx').onclick=()=>$('#dr').classList.remove('on');
+  $('#dSave').onclick=async()=>{const fu=$('#dFu').value||null,notes=$('#dNo').value;const {error}=await SB.from('leads').update({next_follow_up:fu,notes}).eq('id',id);if(error)return msg($('#dMsg'),error.message);l.next_follow_up=fu;l.notes=notes;msg($('#dMsg'),'Saved',1);render()}}
+$('#q').oninput=render;$('#fStage').onchange=render;$('#fForm').onchange=render;$('#bRe').onclick=load;
+$('#bCsv').onclick=()=>{const cols=['created_at','name','phone','email','business','city','service','budget','stage','form','page','utm_source','utm_medium','utm_campaign','notes'];
+  const csv=[cols.join(',')].concat(LEADS.map(l=>cols.map(c=>'"'+String(l[c]??'').replace(/"/g,'""')+'"').join(','))).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='adify-leads.csv';a.click()};
+SB.auth.onAuthStateChange((e)=>{if(e==='SIGNED_OUT')show('login')});
+boot();
+</script></body></html>

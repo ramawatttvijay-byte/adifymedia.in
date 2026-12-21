@@ -9,3 +9,4 @@ for f,fn in pages.items():
 d=os.path.dirname(__file__)
 open(os.path.join(out,'css','site.css'),'w').write(open(os.path.join(d,'base.css')).read()+'\n'+open(os.path.join(d,'v5.css')).read())
 open(os.path.join(out,'js','site.js'),'w').write(open(os.path.join(d,'base.js')).read()+'\n'+open(os.path.join(d,'v5.js')).read())
+open(os.path.join(out,'admin.html'),'w').write(open(os.path.join(d,'admin.html')).read());print('admin.html')

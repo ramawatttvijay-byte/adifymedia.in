@@ -3,7 +3,8 @@ import urllib.parse, os
 PAY49=""  # Razorpay Payment Page link for the ₹49 call, e.g. https://rzp.io/rzp/xxxx
 PHONE="+91 98765 43210"; PHONE_RAW="919876543210"; EMAIL="hello@adifymedia.in"; CITY="Jaipur, Rajasthan"
 NOINDEX=os.environ.get("ADIFY_INDEX")!="1"
-LEADS_ATTR=' data-leads="wa"' if (os.environ.get("ADIFY_LEADS")=="wa" or os.environ.get("VERCEL")=="1") else ""
+_LM=os.environ.get("ADIFY_LEADS") or ("api" if os.environ.get("VERCEL")=="1" else "")
+LEADS_ATTR=f' data-leads="{_LM}"' if _LM in ("wa","api") else ""
 def wa(text="Hi Adify Media, I want to grow my business. Can we talk?"): return f"https://wa.me/{PHONE_RAW}?text="+urllib.parse.quote(text)
 WA=wa()
 I={ # stroke icons (24 viewBox)
