@@ -1,6 +1,6 @@
 import urllib.parse, os
 # ---- one place for real business details (replace before indexing) ----
-PAY49=""  # Razorpay Payment Page link for the ₹49 call, e.g. https://rzp.io/rzp/xxxx
+PAY49="https://rzp.io/rzp/SqlQ2x3"  # Razorpay Payment Page link for the ₹49 call, e.g. https://rzp.io/rzp/xxxx
 PHONE="+91 98765 43210"; PHONE_RAW="919876543210"; EMAIL="hello@adifymedia.in"; CITY="Jaipur, Rajasthan"
 NOINDEX=os.environ.get("ADIFY_INDEX")!="1"
 _LM=os.environ.get("ADIFY_LEADS") or ("api" if os.environ.get("VERCEL")=="1" else "")

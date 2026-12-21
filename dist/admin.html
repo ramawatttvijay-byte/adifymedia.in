@@ -33,20 +33,19 @@ tr.row{cursor:pointer}tr.row:hover td{background:#F8F9FF}
 @media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.hm{display:none}th,td{padding:9px 8px}}
 </style></head><body>
 <div id="login" class="login card hide">
-  <h1>Adify Media · Leads</h1><p class="mute" style="margin:0">Team login. Only approved team emails can see leads.</p>
+  <h1>Adify Media · Leads</h1><p class="mute" style="margin:0">Owner login. New sign-ups are switched off.</p>
   <input id="em" type="email" placeholder="Email" autocomplete="username">
   <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
   <button class="btn pri" id="bIn">Log in</button>
-  <button class="btn" id="bUp">First time? Create account</button>
+  <button class="btn" id="bForgot" style="border:0;background:none;color:var(--mute)">Forgot password? Ask Claude or the owner to reset it.</button>
   <div class="msg" id="lMsg"></div>
 </div>
 <div id="claim" class="login card hide">
-  <h1>Almost there</h1><p class="mute" style="margin:0">Your login works, but this email is not on the team list yet. Owner setup: enter the one-time owner code. Team members: ask the owner to add you.</p>
-  <input id="code" placeholder="One-time owner code"><button class="btn pri" id="bClaim">Make me the owner</button>
-  <button class="btn" data-out>Log out</button><div class="msg" id="cMsg"></div>
+  <h1>No access</h1><p class="mute" style="margin:0">This login is not allowed to see leads.</p>
+  <button class="btn" data-out>Log out</button>
 </div>
 <div id="app" class="hide">
-  <div class="top"><b>Adify Media</b><span class="mute">Leads</span><span class="sp"></span><span class="mute hm" id="who"></span><button class="btn" id="bCsv">Export CSV</button><button class="btn" data-out>Log out</button></div>
+  <div class="top"><b>Adify Media</b><span class="mute">Leads</span><span class="sp"></span><span class="mute hm" id="who"></span><button class="btn" id="bPw">Change password</button><button class="btn" id="bCsv">Export CSV</button><button class="btn" data-out>Log out</button></div>
   <div class="wrap">
     <div class="stats" id="stats"></div>
     <div class="bar"><input id="q" placeholder="Search name, phone, business, service"><select id="fStage"><option value="">All stages</option></select><select id="fForm"><option value="">All forms</option></select><button class="btn" id="bRe">Refresh</button></div>
@@ -66,9 +65,7 @@ let LEADS=[],ME=null;
 STAGES.forEach(s=>$('#fStage').insertAdjacentHTML('beforeend',`<option value="${s}">${LBL[s]}</option>`));
 const msg=(el,t,ok)=>{el.textContent=t;el.className='msg '+(ok?'ok':'err')};
 $('#bIn').onclick=async()=>{const {error}=await SB.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)msg($('#lMsg'),error.message==='Email not confirmed'?'Please open the confirmation email first, then log in.':error.message);else boot()};
-$('#bUp').onclick=async()=>{const email=$('#em').value.trim(),password=$('#pw').value;if(password.length<8)return msg($('#lMsg'),'Use a password of at least 8 characters.');const {data,error}=await SB.auth.signUp({email,password});if(error)return msg($('#lMsg'),error.message);if(data.session)boot();else msg($('#lMsg'),'Account created. Open the confirmation email we sent, then come back and log in.',1)};
 document.querySelectorAll('[data-out]').forEach(b=>b.onclick=async()=>{await SB.auth.signOut();show('login')});
-$('#bClaim').onclick=async()=>{const {error}=await SB.rpc('claim_owner',{p_code:$('#code').value});if(error)msg($('#cMsg'),error.message==='bad_code'?'That code is not right (or it was already used).':error.message);else boot()};
 async function boot(){const {data:{session}}=await SB.auth.getSession();if(!session)return show('login');
   ME=session.user.email;const {data:team}=await SB.from('team_members').select('email,role').eq('email',ME.toLowerCase());
   if(!team||!team.length)return show('claim');$('#who').textContent=ME+' · '+team[0].role;show('app');load()}
@@ -104,6 +101,8 @@ async function open(id){const l=LEADS.find(x=>x.id===id),bk=(l.bookings||[])[0];
   <h3 style="margin-top:22px">Timeline</h3>${(ev||[]).map(e=>`<div class="ev"><b>${esc(e.type.replace(/_/g,' '))}</b> <span class="mute">${ago(e.created_at)}</span>${e.payload&&e.payload.to?`<br><span class="mute">${esc(e.payload.from)} → ${esc(e.payload.to)}</span>`:''}</div>`).join('')}`;
   $('#dr').classList.add('on');$('#dx').onclick=()=>$('#dr').classList.remove('on');
   $('#dSave').onclick=async()=>{const fu=$('#dFu').value||null,notes=$('#dNo').value;const {error}=await SB.from('leads').update({next_follow_up:fu,notes}).eq('id',id);if(error)return msg($('#dMsg'),error.message);l.next_follow_up=fu;l.notes=notes;msg($('#dMsg'),'Saved',1);render()}}
+$('#bPw').onclick=()=>{$('#dr').innerHTML=`<button class="btn" id="dx" style="float:right">Close</button><h2>Change password</h2><p class="mute">At least 8 characters.</p><input type="password" id="p1" placeholder="New password" autocomplete="new-password"><p></p><input type="password" id="p2" placeholder="Repeat new password" autocomplete="new-password"><p><button class="btn pri" id="pSave">Save password</button> <span class="msg" id="pMsg"></span></p>`;$('#dr').classList.add('on');$('#dx').onclick=()=>$('#dr').classList.remove('on');
+  $('#pSave').onclick=async()=>{const a=$('#p1').value,b=$('#p2').value;if(a.length<8)return msg($('#pMsg'),'Use at least 8 characters.');if(a!==b)return msg($('#pMsg'),'Both passwords must match.');const {error}=await SB.auth.updateUser({password:a});msg($('#pMsg'),error?error.message:'Password changed.',!error)}};
 $('#q').oninput=render;$('#fStage').onchange=render;$('#fForm').onchange=render;$('#bRe').onclick=load;
 $('#bCsv').onclick=()=>{const cols=['created_at','name','phone','email','business','city','service','budget','stage','form','page','utm_source','utm_medium','utm_campaign','notes'];
   const csv=[cols.join(',')].concat(LEADS.map(l=>cols.map(c=>'"'+String(l[c]??'').replace(/"/g,'""')+'"').join(','))).join('\n');
